@@ -3108,22 +3108,10 @@ namespace MissionPlanner.GCSViews
             Settings.Instance["herelinkip"] = ipaddr;
 
             string url = String.Format(
-                "rtspsrc location=rtsp://{0}:8554/fpv_stream latency=1 udp-reconnect=1 timeout=0 do-retransmission=false ! application/x-rtp ! rtph264depay ! h264parse ! queue ! avdec_h264 ! queue max-size-buffers=1 leaky=2 ! videoconvert ! video/x-raw,format=BGRx ! appsink name=outsink",
+                "rtspsrc location=rtsp://{0}:8554/fpv_stream latency=1 udp-reconnect=1 timeout=0 do-retransmission=false ! application/x-rtp ! rtph264depay ! h264parse ! queue ! avdec_h264 ! queue max-size-buffers=1 leaky=2 ! videoconvert ! video/x-raw,format=BGRA ! appsink name=outsink",
                 ipaddr);
 
-            GStreamer.GstLaunch = GStreamer.LookForGstreamer();
-
-            if (!GStreamer.GstLaunchExists)
-            {
-                GStreamerUI.DownloadGStreamer();
-
-                if (!GStreamer.GstLaunchExists)
-                {
-                    return;
-                }
-            }
-
-            GCSViews.FlightData.hudGStreamer.Start(url);
+            StartHudGStreamerPipeline(url);
         }
 
         private void hud_UserItem(object sender, EventArgs e)
@@ -4766,30 +4754,91 @@ namespace MissionPlanner.GCSViews
             {
                 Settings.Instance["gstreamer_url"] = url;
 
-                GStreamer.GstLaunch = GStreamer.LookForGstreamer();
-
-                if (!GStreamer.GstLaunchExists)
-                {
-                    GStreamerUI.DownloadGStreamer();
-
-                    if (!GStreamer.GstLaunchExists)
-                    {
-                        return;
-                    }
-                }
-
-                try
-                {
-                    hudGStreamer.Start(url);
-                }
-                catch (Exception ex)
-                {
-                    CustomMessageBox.Show(ex.ToString(), Strings.ERROR);
-                }
+                StartHudGStreamerPipeline(url);
             }
             else
             {
                 hudGStreamer.Stop();
+            }
+        }
+
+        private void setRTSPSourceToolStripMenuItem_Click(object sender, EventArgs e)
+        {
+            string url = Settings.Instance["rtsp_url"] != null
+                ? Settings.Instance["rtsp_url"]
+                : "rtsp://";
+
+            if (DialogResult.OK == InputBox.Show("RTSP url", "Enter the RTSP stream url", ref url))
+            {
+                Settings.Instance["rtsp_url"] = url;
+
+                try
+                {
+                    var pipeline = BuildRtspPipeline(url);
+                    StartHudGStreamerPipeline(pipeline);
+                }
+                catch (Exception ex)
+                {
+                    CustomMessageBox.Show(ex.Message, Strings.ERROR);
+                }
+            }
+        }
+
+        private static string BuildRtspPipeline(string url, int latency = 200)
+        {
+            if (string.IsNullOrWhiteSpace(url))
+                throw new ArgumentException("RTSP URL cannot be empty.", nameof(url));
+
+            var trimmed = url.Trim();
+
+            if (!trimmed.Contains("://"))
+            {
+                trimmed = "rtsp://" + trimmed;
+            }
+
+            var escapedLocation = new StringBuilder();
+            escapedLocation.Append('"');
+            foreach (var ch in trimmed)
+            {
+                if (ch == '"')
+                {
+                    escapedLocation.Append("\\\"");
+                }
+                else
+                {
+                    escapedLocation.Append(ch);
+                }
+            }
+            escapedLocation.Append('"');
+
+            return
+                $"rtspsrc location={escapedLocation} latency={latency} udp-reconnect=1 timeout=0 do-retransmission=false ! application/x-rtp ! rtph264depay ! h264parse ! queue ! avdec_h264 ! queue max-size-buffers=1 leaky=2 ! videoconvert ! video/x-raw,format=BGRA ! appsink name=outsink";
+        }
+
+        private static void StartHudGStreamerPipeline(string pipeline)
+        {
+            if (string.IsNullOrWhiteSpace(pipeline))
+                return;
+
+            GStreamer.GstLaunch = GStreamer.LookForGstreamer();
+
+            if (!GStreamer.GstLaunchExists)
+            {
+                GStreamerUI.DownloadGStreamer();
+
+                if (!GStreamer.GstLaunchExists)
+                {
+                    return;
+                }
+            }
+
+            try
+            {
+                hudGStreamer.Start(pipeline);
+            }
+            catch (Exception ex)
+            {
+                CustomMessageBox.Show(ex.ToString(), Strings.ERROR);
             }
         }
 

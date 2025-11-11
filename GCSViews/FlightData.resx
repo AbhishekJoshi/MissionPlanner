@@ -173,6 +173,12 @@
   <data name="setGStreamerSourceToolStripMenuItem.Text" xml:space="preserve">
     <value>Set GStreamer Source</value>
   </data>
+  <data name="setRTSPSourceToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
+    <value>187, 22</value>
+  </data>
+  <data name="setRTSPSourceToolStripMenuItem.Text" xml:space="preserve">
+    <value>Set RTSP Source</value>
+  </data>
   <data name="hereLinkVideoToolStripMenuItem.Size" type="System.Drawing.Size, System.Drawing">
     <value>187, 22</value>
   </data>

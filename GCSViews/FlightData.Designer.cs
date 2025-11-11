@@ -474,6 +474,7 @@ namespace MissionPlanner.GCSViews
             this.setMJPEGSourceToolStripMenuItem,
             this.startCameraToolStripMenuItem,
             this.setGStreamerSourceToolStripMenuItem,
+            this.setRTSPSourceToolStripMenuItem,
             this.hereLinkVideoToolStripMenuItem,
             this.gStreamerStopToolStripMenuItem});
             this.videoToolStripMenuItem.Name = "videoToolStripMenuItem";
@@ -508,6 +509,12 @@ namespace MissionPlanner.GCSViews
             this.setGStreamerSourceToolStripMenuItem.Name = "setGStreamerSourceToolStripMenuItem";
             resources.ApplyResources(this.setGStreamerSourceToolStripMenuItem, "setGStreamerSourceToolStripMenuItem");
             this.setGStreamerSourceToolStripMenuItem.Click += new System.EventHandler(this.setGStreamerSourceToolStripMenuItem_Click);
+            // 
+            // setRTSPSourceToolStripMenuItem
+            // 
+            this.setRTSPSourceToolStripMenuItem.Name = "setRTSPSourceToolStripMenuItem";
+            resources.ApplyResources(this.setRTSPSourceToolStripMenuItem, "setRTSPSourceToolStripMenuItem");
+            this.setRTSPSourceToolStripMenuItem.Click += new System.EventHandler(this.setRTSPSourceToolStripMenuItem_Click);
             // 
             // hereLinkVideoToolStripMenuItem
             // 
@@ -3160,6 +3167,7 @@ namespace MissionPlanner.GCSViews
         private Controls.MyButton BUT_georefimage;
         private Controls.QuickView quickView6;
         private Controls.QuickView quickView5;
+        private System.Windows.Forms.ToolStripMenuItem setRTSPSourceToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem poiatcoordsToolStripMenuItem;
         private System.Windows.Forms.ToolStripMenuItem flyToCoordsToolStripMenuItem;
         private System.Windows.Forms.TableLayoutPanel tableLayoutPanel1;
